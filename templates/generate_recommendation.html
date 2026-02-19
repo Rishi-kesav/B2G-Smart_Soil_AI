@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Generate AI Recommendations - {{ farmer.name }} - SmartSoil AI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-lightbulb me-2"></i>Generate AI Recommendations - {{ farmer.name }}</h2>
+    <a href="{{ url_for('farmer_detail', farmer_id=farmer.id) }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Farmer
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0"><i class="fas fa-brain me-2"></i>AI Recommendation Generator</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="season" class="form-label">Growing Season *</label>
+                            <select class="form-select" id="season" name="season" required>
+                                <option value="">Select Season</option>
+                                <option value="monsoon">Monsoon (Kharif)</option>
+                                <option value="winter">Winter (Rabi)</option>
+                                <option value="summer">Summer (Zaid)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="year" class="form-label">Year *</label>
+                            <input type="number" class="form-control" id="year" 
+                                   name="year" min="2024" max="2030" value="2024" required>
+                        </div>
+                        <div class="col-md-12">
+                            <label for="crop_id" class="form-label">Primary Crop *</label>
+                            <select class="form-select" id="crop_id" name="crop_id" required>
+                                <option value="">Select Crop</option>
+                                {% for crop in crops %}
+                                <option value="{{ crop.id }}">{{ crop.name }} 
+                                    ({{ crop.growing_season_days }} days, 
+                                    N: {{ crop.nitrogen_requirement }}kg/ha,
+                                    Carbon Potential: {{ crop.carbon_sequestration_potential }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info mt-4">
+                        <h6><i class="fas fa-info-circle me-2"></i>AI Analysis Parameters</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="mb-0">
+                                    <li><strong>SOC Target:</strong> +0.2% over 3 seasons</li>
+                                    <li><strong>Profit Tolerance:</strong> ±5% of baseline</li>
+                                    <li><strong>Cost Limit:</strong> ≤$8 per acre per year</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="mb-0">
+                                    <li><strong>Climate Safeguard:</strong> 7% yield loss threshold</li>
+                                    <li><strong>Adherence Target:</strong> 60% farmer compliance</li>
+                                    <li><strong>Fertilizer Tolerance:</strong> ±10% of recommended dose</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-magic me-2"></i>Generate AI Recommendations
+                        </button>
+                        <a href="{{ url_for('farmer_detail', farmer_id=farmer.id) }}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>Farmer Context</h5>
+            </div>
+            <div class="card-body">
+                <h6>Profile Information</h6>
+                <ul class="small">
+                    <li><strong>Name:</strong> {{ farmer.name }}</li>
+                    <li><strong>Farm Size:</strong> {{ farmer.farm_size_acres }} acres</li>
+                    <li><strong>Zone:</strong> {{ farmer.agro_climatic_zone }}</li>
+                    <li><strong>Micro Zone:</strong> {{ farmer.micro_zone }}</li>
+                </ul>
+                
+                <h6 class="mt-3">Latest Soil Data</h6>
+                {% if farmer.soil_tests %}
+                {% set latest_test = farmer.soil_tests|last %}
+                <ul class="small">
+                    <li><strong>SOC:</strong> {{ "%.2f"|format(latest_test.soc_percentage) }}%</li>
+                    <li><strong>pH:</strong> {{ latest_test.ph_level or 'N/A' }}</li>
+                    <li><strong>Test Date:</strong> {{ latest_test.test_date.strftime('%d-%m-%Y') }}</li>
+                </ul>
+                {% else %}
+                <p class="text-muted small">No soil test data available</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Expected Outputs</h5>
+            </div>
+            <div class="card-body">
+                <h6>Recommendation Components</h6>
+                <ul class="small">
+                    <li><strong>Fertilizer Dosage:</strong> N, P, K recommendations</li>
+                    <li><strong>Crop Rotation:</strong> Next season suggestions</li>
+                    <li><strong>Residue Management:</strong> Incorporation guidelines</li>
+                    <li><strong>Organic Substitution:</strong> % replacement target</li>
+                </ul>
+                
+                <h6 class="mt-3">Predictions</h6>
+                <ul class="small">
+                    <li><strong>Yield Forecast:</strong> Expected production</li>
+                    <li><strong>SOC Change:</strong> Seasonal improvement</li>
+                    <li><strong>Profit Impact:</strong> Financial projection</li>
+                    <li><strong>Climate Risk:</strong> Weather vulnerability</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5><i class="fas fa-history me-2"></i>Previous Recommendations</h5>
+                {% if farmer.recommendations %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Season</th>
+                                <th>Crop</th>
+                                <th>N-P-K (kg/acre)</th>
+                                <th>Crop Rotation</th>
+                                <th>Organic %</th>
+                                <th>Predicted Yield</th>
+                                <th>SOC Change</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rec in farmer.recommendations %}
+                            <tr>
+                                <td>{{ rec.season }} {{ rec.year }}</td>
+                                <td>{{ rec.crop.name if rec.crop else 'N/A' }}</td>
+                                <td>{{ rec.nitrogen_dosage }}-{{ rec.phosphorus_dosage }}-{{ rec.potassium_dosage }}</td>
+                                <td>
+                                    {% if rec.crop_rotation_recommended %}
+                                    <i class="fas fa-check text-success"></i>
+                                    {% else %}
+                                    <i class="fas fa-times text-danger"></i>
+                                    {% endif %}
+                                </td>
+                                <td>{{ rec.organic_substitution_percentage }}%</td>
+                                <td>{{ rec.predicted_yield }}t/acre</td>
+                                <td>+{{ rec.predicted_soc_change }}%</td>
+                                <td>
+                                    <span class="badge {% if rec.status == 'active' %}bg-success{% else %}bg-warning{% endif %}">
+                                        {{ rec.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No previous recommendations found. This will be the first AI-generated recommendation for this farmer.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-warning">
+            <h6><i class="fas fa-exclamation-triangle me-2"></i>Climate Safeguard Notice</h6>
+            <p class="mb-0">
+                The AI system includes a climate safeguard that automatically switches to income-protection mode 
+                if projected yield loss exceeds 7% due to drought or extreme weather. This ensures farmer 
+                livelihoods are protected while still working toward soil health goals.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Dynamic crop information display
+document.getElementById('crop_id').addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    const cropInfo = selectedOption.text.match(/\((.*?)\)/);
+    
+    if (cropInfo) {
+        const info = cropInfo[1];
+        // You could display additional crop information here
+        console.log('Crop details:', info);
+    }
+});
+
+// Auto-set current year if not specified
+document.getElementById('year').value = new Date().getFullYear();
+
+// Season-based recommendations preview
+document.getElementById('season').addEventListener('change', function() {
+    const season = this.value;
+    const seasonInfo = {
+        'monsoon': 'High rainfall, good for rice and cotton',
+        'winter': 'Cooler temperatures, ideal for wheat and pulses',
+        'summer': 'Hot conditions, suitable for maize and vegetables'
+    };
+    
+    // You could display season-specific guidance here
+    console.log('Season info:', seasonInfo[season]);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SmartSoil AI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-chart-line me-2"></i>Analytics Dashboard</h2>
+    <div>
+        <span class="badge bg-success me-2">Live Data</span>
+        <span class="text-muted">Last updated: {{ moment().format('LLL') }}</span>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ total_farmers }}</h4>
+                        <p class="mb-0">Total Farmers</p>
+                    </div>
+                    <i class="fas fa-users fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ "%.2f"|format(avg_soc) }}%</h4>
+                        <p class="mb-0">Average SOC</p>
+                    </div>
+                    <i class="fas fa-chart-area fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ total_recommendations }}</h4>
+                        <p class="mb-0">Total Recommendations</p>
+                    </div>
+                    <i class="fas fa-lightbulb fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ active_recommendations }}</h4>
+                        <p class="mb-0">Active Recommendations</p>
+                    </div>
+                    <i class="fas fa-play-circle fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>SOC Improvement Trend</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="socChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bullseye me-2"></i>Goal Progress</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>SOC Improvement Target</span>
+                        <span class="text-success">+0.2%</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-success" style="width: 65%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Farmer Adoption Rate</span>
+                        <span class="text-primary">60%</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-primary" style="width: 60%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Profit Stability</span>
+                        <span class="text-warning">±5%</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-warning" style="width: 85%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Cost Efficiency</span>
+                        <span class="text-info">$8/acre</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-info" style="width: 90%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-map-marked-alt me-2"></i>Agro-Climatic Zone Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="zoneChart" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-seedling me-2"></i>Crop Rotation Success</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="cropChart" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Climate Alerts</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning d-flex align-items-center" role="alert">
+                    <i class="fas fa-cloud-rain me-3"></i>
+                    <div>
+                        <strong>Monsoon Season Alert:</strong> 3 zones showing moderate drought risk. 
+                        Income protection mode activated for 12 farmers.
+                    </div>
+                </div>
+                <div class="alert alert-info d-flex align-items-center" role="alert">
+                    <i class="fas fa-thermometer-half me-3"></i>
+                    <div>
+                        <strong>Temperature Advisory:</strong> Optimal conditions for wheat planting in northern micro-zones.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// SOC Improvement Trend Chart
+const socCtx = document.getElementById('socChart').getContext('2d');
+const socChart = new Chart(socCtx, {
+    type: 'line',
+    data: {
+        labels: ['Baseline', 'Season 1', 'Season 2', 'Season 3 (Target)'],
+        datasets: [{
+            label: 'Average SOC %',
+            data: [1.2, 1.35, 1.5, 1.4],
+            borderColor: 'rgb(25, 135, 84)',
+            backgroundColor: 'rgba(25, 135, 84, 0.1)',
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: false,
+                title: {
+                    display: true,
+                    text: 'SOC %'
+                }
+            }
+        }
+    }
+});
+
+// Agro-Climatic Zone Distribution
+const zoneCtx = document.getElementById('zoneChart').getContext('2d');
+const zoneChart = new Chart(zoneCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Zone A (Semi-Arid)', 'Zone B (Humid)', 'Zone C (Coastal)', 'Zone D (Mountain)'],
+        datasets: [{
+            data: [35, 25, 20, 20],
+            backgroundColor: [
+                'rgb(25, 135, 84)',
+                'rgb(13, 110, 253)',
+                'rgb(255, 193, 7)',
+                'rgb(111, 66, 193)'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Crop Rotation Success
+const cropCtx = document.getElementById('cropChart').getContext('2d');
+const cropChart = new Chart(cropCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Wheat', 'Rice', 'Maize', 'Pulses'],
+        datasets: [{
+            label: 'Rotation Success Rate %',
+            data: [75, 60, 80, 90],
+            backgroundColor: 'rgba(25, 135, 84, 0.8)'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100,
+                title: {
+                    display: true,
+                    text: 'Success Rate %'
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

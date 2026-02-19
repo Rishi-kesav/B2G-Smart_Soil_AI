@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}{{ farmer.name }} - SmartSoil AI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-user me-2"></i>{{ farmer.name }}</h2>
+    <div>
+        <a href="{{ url_for('farmers_list') }}" class="btn btn-outline-secondary me-2">
+            <i class="fas fa-arrow-left me-2"></i>Back to Farmers
+        </a>
+        <div class="btn-group">
+            <a href="{{ url_for('add_soil_test', farmer_id=farmer.id) }}" class="btn btn-success">
+                <i class="fas fa-vial me-2"></i>Add Soil Test
+            </a>
+            <a href="{{ url_for('generate_recommendation', farmer_id=farmer.id) }}" class="btn btn-warning">
+                <i class="fas fa-lightbulb me-2"></i>Generate AI Recommendations
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>Farmer Profile</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Farm ID:</strong> #{{ farmer.id }}</p>
+                        <p><strong>Phone:</strong> {{ farmer.phone }}</p>
+                        <p><strong>Farm Size:</strong> {{ farmer.farm_size_acres }} acres</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Agro-Climatic Zone:</strong> 
+                            <span class="badge bg-primary">{{ farmer.agro_climatic_zone }}</span>
+                        </p>
+                        <p><strong>Micro Zone:</strong> {{ farmer.micro_zone }}</p>
+                        <p><strong>Registration Date:</strong> {{ farmer.created_at.strftime('%d-%m-%Y') }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h5 class="card-title">Performance Score</h5>
+                <h2 class="display-4">78/100</h2>
+                <p class="mb-0">Good progress towards SOC targets</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-vial me-2"></i>Soil Test History</h5>
+            </div>
+            <div class="card-body">
+                {% if soil_tests %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>SOC %</th>
+                                <th>N</th>
+                                <th>P</th>
+                                <th>K</th>
+                                <th>Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for test in soil_tests %}
+                            <tr>
+                                <td>{{ test.test_date.strftime('%d-%m-%Y') }}</td>
+                                <td><strong>{{ "%.2f"|format(test.soc_percentage) }}%</strong></td>
+                                <td>{{ test.nitrogen or '-' }}</td>
+                                <td>{{ test.phosphorus or '-' }}</td>
+                                <td>{{ test.potassium or '-' }}</td>
+                                <td>
+                                    <span class="badge {% if test.test_type == 'baseline' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                        {{ test.test_type }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="fas fa-vial fa-2x text-muted mb-2"></i>
+                    <p class="text-muted mb-0">No soil test data available</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>AI Recommendations</h5>
+            </div>
+            <div class="card-body">
+                {% if recommendations %}
+                {% for rec in recommendations %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6>{{ rec.season }} {{ rec.year }}</h6>
+                            <div class="small text-muted">
+                                <span class="badge {% if rec.status == 'active' %}bg-success{% else %}bg-warning{% endif %}">
+                                    {{ rec.status }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted">{{ rec.created_at.strftime('%d-%m-%Y') }}</small>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <div class="row small">
+                            <div class="col-6">
+                                <strong>Fertilizer (kg/acre):</strong><br>
+                                N: {{ rec.nitrogen_dosage }}, P: {{ rec.phosphorus_dosage }}, K: {{ rec.potassium_dosage }}
+                            </div>
+                            <div class="col-6">
+                                <strong>Practices:</strong><br>
+                                {% if rec.crop_rotation_recommended %}✓ Crop Rotation<br>{% endif %}
+                                {% if rec.residue_incorporation %}✓ Residue Incorp.<br>{% endif %}
+                                Organic: {{ rec.organic_substitution_percentage }}%
+                            </div>
+                        </div>
+                        <div class="mt-2 small">
+                            <strong>Predictions:</strong> 
+                            Yield: {{ rec.predicted_yield }}t/acre | 
+                            SOC: +{{ rec.predicted_soc_change }}% | 
+                            Profit: {{ rec.predicted_profit_change }}%
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="fas fa-lightbulb fa-2x text-muted mb-2"></i>
+                    <p class="text-muted mb-0">No AI recommendations generated yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if adoption_records %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-check-circle me-2"></i>Adoption Records</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Fertilizer Adherence</th>
+                                <th>Crop Rotation</th>
+                                <th>Residue Management</th>
+                                <th>Actual Yield</th>
+                                <th>Actual Profit</th>
+                                <th>Verification</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in adoption_records %}
+                            <tr>
+                                <td>{{ record.created_at.strftime('%d-%m-%Y') }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress me-2" style="width: 50px; height: 8px;">
+                                            <div class="progress-bar {% if record.fertilizer_adherence_percentage >= 90 %}bg-success{% elif record.fertilizer_adherence_percentage >= 70 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                 style="width: {{ record.fertilizer_adherence_percentage }}%"></div>
+                                        </div>
+                                        <small>{{ "%.0f"|format(record.fertilizer_adherence_percentage) }}%</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if record.crop_rotation_implemented %}
+                                    <i class="fas fa-check text-success"></i>
+                                    {% else %}
+                                    <i class="fas fa-times text-danger"></i>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if record.residue_incorporated %}
+                                    <i class="fas fa-check text-success"></i>
+                                    {% else %}
+                                    <i class="fas fa-times text-danger"></i>
+                                    {% endif %}
+                                </td>
+                                <td>{{ record.actual_yield }}t/acre</td>
+                                <td>${{ record.actual_profit }}/acre</td>
+                                <td>
+                                    <span class="badge bg-info">{{ record.verification_method }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <h5 class="text-success">+0.12%</h5>
+                        <p class="text-muted mb-0">SOC Improvement</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h5 class="text-primary">68%</h5>
+                        <p class="text-muted mb-0">Recommendation Adherence</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h5 class="text-warning">$6.50</h5>
+                        <p class="text-muted mb-0">Advisory Cost/Acre</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h5 class="text-info">+3.2%</h5>
+                        <p class="text-muted mb-0">Profit Change</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

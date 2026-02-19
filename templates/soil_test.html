@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Add Soil Test - {{ farmer.name }} - SmartSoil AI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-vial me-2"></i>Add Soil Test - {{ farmer.name }}</h2>
+    <a href="{{ url_for('farmer_detail', farmer_id=farmer.id) }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Farmer
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-vial me-2"></i>Soil Test Data Entry</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="soc_percentage" class="form-label">Soil Organic Carbon (SOC) % *</label>
+                            <input type="number" class="form-control" id="soc_percentage" 
+                                   name="soc_percentage" step="0.01" min="0" max="10" required>
+                            <div class="form-text">Target: +0.2% improvement over 3 seasons</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="test_type" class="form-label">Test Type *</label>
+                            <select class="form-select" id="test_type" name="test_type" required>
+                                <option value="seasonal">Seasonal Test</option>
+                                <option value="baseline">Baseline Test</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="nitrogen" class="form-label">Nitrogen (kg/ha)</label>
+                            <input type="number" class="form-control" id="nitrogen" 
+                                   name="nitrogen" step="0.1" min="0" placeholder="Optional">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phosphorus" class="form-label">Phosphorus (kg/ha)</label>
+                            <input type="number" class="form-control" id="phosphorus" 
+                                   name="phosphorus" step="0.1" min="0" placeholder="Optional">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="potassium" class="form-label">Potassium (kg/ha)</label>
+                            <input type="number" class="form-control" id="potassium" 
+                                   name="potassium" step="0.1" min="0" placeholder="Optional">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="ph_level" class="form-label">pH Level</label>
+                            <input type="number" class="form-control" id="ph_level" 
+                                   name="ph_level" step="0.1" min="0" max="14" placeholder="Optional">
+                        </div>
+                        <div class="col-md-12">
+                            <label for="organic_matter" class="form-label">Organic Matter (%)</label>
+                            <input type="number" class="form-control" id="organic_matter" 
+                                   name="organic_matter" step="0.1" min="0" max="100" placeholder="Optional">
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info mt-4">
+                        <h6><i class="fas fa-info-circle me-2"></i>Testing Guidelines</h6>
+                        <ul class="mb-0">
+                            <li>Use certified dry-combustion laboratory testing for SOC verification</li>
+                            <li>Collect soil samples from 0-15 cm depth across the field</li>
+                            <li>Test should be conducted at the same time each season</li>
+                            <li>Baseline test establishes starting point for improvement tracking</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-2"></i>Save Soil Test
+                        </button>
+                        <a href="{{ url_for('farmer_detail', farmer_id=farmer.id) }}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-area me-2"></i>SOC Reference Values</h5>
+            </div>
+            <div class="card-body">
+                <h6>Typical SOC Levels by Soil Type</h6>
+                <ul class="small">
+                    <li><strong>Sandy Soil:</strong> 0.5 - 1.5%</li>
+                    <li><strong>Loamy Soil:</strong> 1.0 - 2.5%</li>
+                    <li><strong>Clay Soil:</strong> 1.5 - 3.0%</li>
+                    <li><strong>Black Soil:</strong> 2.0 - 4.0%</li>
+                </ul>
+                
+                <h6 class="mt-3">Target Improvement</h6>
+                <div class="progress mb-2" style="height: 20px;">
+                    <div class="progress-bar bg-success" style="width: 20%">+0.2%</div>
+                </div>
+                <small class="text-muted">Over 3 cropping seasons</small>
+                
+                <div class="alert alert-warning mt-3">
+                    <small>
+                        <strong>Important:</strong> SOC improvement is verified through 
+                        laboratory testing to ensure accuracy and credibility.
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0"><i class="fas fa-flask me-2"></i>Testing Methods</h5>
+            </div>
+            <div class="card-body">
+                <h6>Dry-Combustion Method</h6>
+                <ul class="small">
+                    <li>Most accurate for SOC measurement</li>
+                    <li>Laboratory-based analysis</li>
+                    <li>Standardized and verifiable</li>
+                    <li>Required for project validation</li>
+                </ul>
+                
+                <h6 class="mt-3">Sample Collection</h6>
+                <ul class="small">
+                    <li>5-10 subsamples per field</li>
+                    <li>Mix thoroughly for composite sample</li>
+                    <li>Air-dry before lab submission</li>
+                    <li>Label with farmer ID and date</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5><i class="fas fa-history me-2"></i>Recent Soil Tests for {{ farmer.name }}</h5>
+                {% if farmer.soil_tests %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>SOC %</th>
+                                <th>N (kg/ha)</th>
+                                <th>P (kg/ha)</th>
+                                <th>K (kg/ha)</th>
+                                <th>pH</th>
+                                <th>Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for test in farmer.soil_tests %}
+                            <tr>
+                                <td>{{ test.test_date.strftime('%d-%m-%Y') }}</td>
+                                <td><strong>{{ "%.2f"|format(test.soc_percentage) }}%</strong></td>
+                                <td>{{ test.nitrogen or '-' }}</td>
+                                <td>{{ test.phosphorus or '-' }}</td>
+                                <td>{{ test.potassium or '-' }}</td>
+                                <td>{{ test.ph_level or '-' }}</td>
+                                <td>
+                                    <span class="badge {% if test.test_type == 'baseline' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                        {{ test.test_type }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No previous soil tests found. This will be the first test for this farmer.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// SOC input validation and guidance
+document.getElementById('soc_percentage').addEventListener('input', function() {
+    const value = parseFloat(this.value);
+    const feedback = document.createElement('div');
+    feedback.className = 'form-text';
+    
+    if (value < 0.5) {
+        feedback.textContent = 'Low SOC - Significant improvement needed';
+        feedback.className += ' text-danger';
+    } else if (value < 1.0) {
+        feedback.textContent = 'Below average - Room for improvement';
+        feedback.className += ' text-warning';
+    } else if (value < 2.0) {
+        feedback.textContent = 'Average SOC - Good potential';
+        feedback.className += ' text-info';
+    } else {
+        feedback.textContent = 'Good SOC - Maintain current practices';
+        feedback.className += ' text-success';
+    }
+    
+    // Remove existing feedback
+    const existing = this.parentNode.querySelector('.form-text');
+    if (existing && existing !== this.nextElementSibling) {
+        existing.remove();
+    }
+    
+    // Add new feedback
+    this.parentNode.appendChild(feedback);
+});
+
+// Auto-calculate organic matter from SOC (approximate)
+document.getElementById('soc_percentage').addEventListener('change', function() {
+    const soc = parseFloat(this.value);
+    const organicMatterInput = document.getElementById('organic_matter');
+    
+    if (soc && !organicMatterInput.value) {
+        // Organic matter ≈ SOC × 1.724 (Van Bemmelen factor)
+        const organicMatter = (soc * 1.724).toFixed(2);
+        organicMatterInput.value = organicMatter;
+        organicMatterInput.placeholder = `Calculated: ${organicMatter}%`;
+    }
+});
+</script>
+{% endblock %}

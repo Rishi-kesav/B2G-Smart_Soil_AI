@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}SmartSoil AI - Home{% endblock %}
+
+{% block content %}
+<div class="hero-section bg-gradient text-white rounded p-5 mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-6">
+            <h1 class="display-4 fw-bold mb-4">SmartSoil AI</h1>
+            <p class="lead mb-4">
+                Field-validated, affordable soil health advisory system helping smallholder farmers 
+                increase Soil Organic Carbon by 0.2% within 3 seasons while maintaining farm profitability.
+            </p>
+            <div class="d-flex gap-3 flex-wrap">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-lg">
+                    <i class="fas fa-chart-line me-2"></i>View Dashboard
+                </a>
+                <a href="{{ url_for('add_farmer') }}" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-user-plus me-2"></i>Add Farmer
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-6 text-center">
+            <i class="fas fa-seedling display-1 opacity-75"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card h-100 border-success">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-area text-success display-4 mb-3"></i>
+                <h5 class="card-title">SOC Improvement</h5>
+                <p class="card-text">
+                    Target: <strong>+0.2%</strong> Soil Organic Carbon within 3 cropping seasons
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-primary">
+            <div class="card-body text-center">
+                <i class="fas fa-dollar-sign text-primary display-4 mb-3"></i>
+                <h5 class="card-title">Profit Protection</h5>
+                <p class="card-text">
+                    Maintain net farm profit within <strong>±5%</strong> of baseline levels
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-warning">
+            <div class="card-body text-center">
+                <i class="fas fa-coins text-warning display-4 mb-3"></i>
+                <h5 class="card-title">Affordable</h5>
+                <p class="card-text">
+                    Advisory cost at or below <strong>$8 per acre per year</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-bullseye me-2"></i>Key Features</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="d-flex">
+                            <i class="fas fa-brain text-success me-3 mt-1"></i>
+                            <div>
+                                <h6>AI-Powered Recommendations</h6>
+                                <p class="text-muted small mb-0">
+                                    Micro-zone specific models with RMSE ≤10%
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex">
+                            <i class="fas fa-wifi text-primary me-3 mt-1"></i>
+                            <div>
+                                <h6>Offline-First Design</h6>
+                                <p class="text-muted small mb-0">
+                                    Works without internet, sync when available
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex">
+                            <i class="fas fa-shield-alt text-warning me-3 mt-1"></i>
+                            <div>
+                                <h6>Climate Safeguard</h6>
+                                <p class="text-muted small mb-0">
+                                    Income protection when yield loss >7%
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex">
+                            <i class="fas fa-camera text-info me-3 mt-1"></i>
+                            <div>
+                                <h6>Photo-Based Tracking</h6>
+                                <p class="text-muted small mb-0">
+                                    Receipt logging and voice-assisted data entry
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-tasks me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('add_farmer') }}" class="btn btn-outline-success">
+                        <i class="fas fa-user-plus me-2"></i>Register New Farmer
+                    </a>
+                    <a href="{{ url_for('farmers_list') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-users me-2"></i>View All Farmers
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-info">
+                        <i class="fas fa-chart-pie me-2"></i>Analytics Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="stat-item">
+                            <h3 class="text-success">60%</h3>
+                            <p class="text-muted mb-0">Farmer Adoption Target</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-item">
+                            <h3 class="text-primary">3</h3>
+                            <p class="text-muted mb-0">Cropping Seasons</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-item">
+                            <h3 class="text-warning">±10%</h3>
+                            <p class="text-muted mb-0">Fertilizer Dosage Tolerance</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-item">
+                            <h3 class="text-info">Lab Verified</h3>
+                            <p class="text-muted mb-0">SOC Testing Method</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
